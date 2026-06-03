@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kuntoarvio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:16px;background:#f0f2f5;padding:8px}
+.topbar{background:white;border-radius:10px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-left{flex:1;min-width:120px}
+h1{font-size:18px;color:#1a2e44}
+.subtitle{color:#888;font-size:12px}
+.sb{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid #ccc;color:#888;white-space:nowrap}
+.sb.saved{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.save-btn{background:#2c6fad;color:white;border:none;border-radius:8px;padding:11px 16px;font-size:15px;cursor:pointer;min-height:46px;white-space:nowrap;font-weight:bold}
+.card{background:white;border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.ch{font-size:14px;font-weight:bold;color:#1a2e44;background:#e8eef5;padding:9px 12px;margin:-14px -14px 14px -14px;border-radius:10px 10px 0 0;border-left:4px solid #2c6fad}
+.ch.red{border-left-color:#e24b4a}
+h3{font-size:14px;color:#2c6fad;margin:14px 0 6px;border-bottom:1px solid #eee;padding-bottom:4px}
+.f{display:flex;flex-direction:column;margin-bottom:12px}
+.lbl{font-size:12px;color:#666;font-weight:bold;margin-bottom:5px;display:block}
+input[type=text],input[type=date],textarea{border:1.5px solid #d0d0d0;border-radius:8px;padding:12px;font-size:16px;background:#fafafa;font-family:Arial,sans-serif;color:#111;width:100%;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus{outline:none;border-color:#2c6fad;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kls{margin-bottom:14px}
+.klbtns{display:flex;gap:6px;margin:6px 0 8px}
+.kb{flex:1;height:48px;border:1.5px solid #ccc;border-radius:8px;background:#f5f5f5;cursor:pointer;font-size:18px;font-weight:bold;color:#555;-webkit-appearance:none}
+.kb.s1{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+.kb.s2{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+.kb.s3{background:#FFF8DC;color:#7f6000;border-color:#EF9F27}
+.kb.s4{background:#EAF3DE;color:#3B6D11;border-color:#97C459}
+.kb.s5{background:#E8F5E9;color:#1a5c2e;border-color:#639922}
+.ob{margin-bottom:12px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.cg label{font-size:14px;color:#333;display:flex;align-items:center;gap:8px;background:#f5f5f5;padding:11px 10px;border-radius:8px;cursor:pointer;border:1.5px solid transparent;line-height:1.3}
+.cg input[type=checkbox]{width:22px;height:22px;accent-color:#2c6fad;flex-shrink:0}
+.ha{background:#fff8e1;border:1.5px solid #f0c040;border-radius:8px;padding:10px;margin:8px 0}
+.ha-t{font-size:13px;font-weight:bold;color:#7a5800;display:block;margin-bottom:8px}
+.ra{background:#f8f9fc;border:1.5px solid #dde3ee;border-radius:8px;padding:10px;margin-bottom:8px}
+.ra input{margin-bottom:6px}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.pbtn{background:#2c6fad;color:white;border:none;border-radius:10px;padding:15px;font-size:16px;cursor:pointer;font-weight:bold;min-height:52px;width:100%}
+.cbtn{background:white;color:#c0392b;border:1.5px solid #c0392b;border-radius:10px;padding:13px;font-size:16px;cursor:pointer;width:100%}
+.cfm{background:#fff0f0;border:1.5px solid #f09595;border-radius:8px;padding:14px;margin-bottom:10px;display:none}
+.cfm.on{display:block}
+.cfm p{font-size:15px;color:#a32d2d;margin-bottom:12px}
+.cfm-btns{display:flex;gap:8px}
+.cfm-y{background:#e24b4a;color:white;border:none;border-radius:8px;padding:13px;font-size:15px;cursor:pointer;flex:1;min-height:46px}
+.cfm-n{background:white;color:#333;border:1.5px solid #ccc;border-radius:8px;padding:13px;font-size:15px;cursor:pointer;flex:1;min-height:46px}
+.legend{font-size:11px;color:#aaa;margin-top:10px;line-height:1.7;padding:0 2px}
+#rv{display:none;background:white;border-radius:10px;margin-top:10px}
+#rv.on{display:block}
+.rtop{background:#1a2e44;color:white;padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px 10px 0 0;position:sticky;top:0;z-index:10}
+.rtop-t{flex:1;font-size:14px;font-weight:bold}
+.rb-btn{background:rgba(255,255,255,0.18);border:none;color:white;border-radius:6px;padding:10px 14px;font-size:14px;cursor:pointer;min-height:42px}
+.cok{font-size:12px;color:rgba(255,255,255,0.8);opacity:0;transition:opacity .3s}
+.cok.on{opacity:1}
+.rb{padding:14px;font-family:Arial,sans-serif;font-size:13px;color:#111}
+.rb h1{font-size:16px;color:#1a2e44;margin-bottom:2px}
+.rb .sub{color:#888;font-size:11px;margin-bottom:14px}
+.rb h2{font-size:13px;color:#1a2e44;background:#e8eef5;padding:6px 10px;border-left:4px solid #2c6fad;margin:14px 0 8px}
+.rb h3{font-size:12px;color:#2c6fad;margin:8px 0 4px;border-bottom:1px solid #eee;padding-bottom:2px}
+.rb .rr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rb .rf{flex:1;min-width:80px}
+.rb .rl{font-size:11px;color:#888;margin-bottom:1px}
+.rb .rv{border-bottom:1px solid #ddd;padding-bottom:2px;font-size:12px;min-height:14px}
+.rb .oo{margin-bottom:5px}
+.rb .rv2{font-size:12px;white-space:pre-wrap;background:#f9f9f9;padding:4px 8px;border-left:3px solid #ddd;min-height:14px}
+.rb .klr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rb .klc{text-align:center;padding:8px 10px;border:1px solid #ddd;border-radius:6px;min-width:60px}
+.rb .kll{font-size:10px;color:#666;margin-bottom:2px}
+.rb .klv{font-size:20px;font-weight:bold}
+.rb .tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.rb .tag{font-size:11px;background:#fef0f0;color:#900;padding:3px 8px;border-radius:4px}
+.rb .urg{background:#fff0f0;border:1px solid #f99;padding:8px;margin-bottom:6px;border-radius:4px;white-space:pre-wrap;font-size:12px}
+.rb footer{margin-top:20px;font-size:10px;color:#aaa;border-top:1px solid #eee;padding-top:8px}
+@media print{.topbar,.btns,.cfm,#rv .rtop,#rv>div:last-child{display:none!important}.rb{padding:0}}
+</style>
+</head>
+<body>
+
+<div id="rv">
+  <div class="rtop">
+    <span class="rtop-t">Kuntoarvio – raportti</span>
+    <span class="cok" id="cok">Kopioitu!</span>
+    <button class="rb-btn" onclick="cpRep()">Kopioi</button>
+    <button class="rb-btn" onclick="closeRep()">&#8592; Takaisin</button>
+  </div>
+  <div class="rb" id="rb"></div>
+  <div style="padding:14px"><button class="pbtn" onclick="closeRep()">&#8592; Takaisin lomakkeelle</button></div>
+</div>
+
+<div id="fw">
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>&#9745; Kuntoarvio</h1>
+    <div class="subtitle">RT 103003 – kenttämuistiinpanot</div>
+  </div>
+  <span class="sb" id="sb">Ei tallennettua</span>
+  <button class="save-btn" onclick="saveNow()">&#128190; Tallenna</button>
+</div>
+
+<div class="card">
+  <div class="ch">1. Perustiedot</div>
+  <div class="f"><span class="lbl">Kohde / osoite</span><input type="text" id="f_kohde" placeholder="esim. Villa Lahdensivu, Lahdensivunpolku 16" autocomplete="off"></div>
+  <div class="row2">
+    <div class="f"><span class="lbl">Kohdenumero</span><input type="text" id="f_kohdenro" placeholder="esim. 40311"></div>
+    <div class="f"><span class="lbl">Tarkastuspäivä</span><input type="date" id="f_pvm"></div>
+  </div>
+  <div class="f"><span class="lbl">Tarkastaja</span><input type="text" id="f_tarkastaja" placeholder="Nimi"></div>
+  <div class="f"><span class="lbl">Tilaaja</span><input type="text" id="f_tilaaja" placeholder="esim. Helsingin kaupunki"></div>
+  <div class="row2">
+    <div class="f"><span class="lbl">Rakennusvuosi</span><input type="text" id="f_rvuosi" placeholder="esim. 1902 / 2001"></div>
+    <div class="f"><span class="lbl">Kerrosluku</span><input type="text" id="f_kerros" placeholder="esim. 2"></div>
+  </div>
+  <div class="f"><span class="lbl">Rakennusmateriaali</span><input type="text" id="f_mat" placeholder="esim. puu, betoni, tiili"></div>
+  <div class="f"><span class="lbl">Rakennukset kohteessa</span><textarea id="f_rakennukset" placeholder="esim. päärakennus, saunarakennus, talousrakennus"></textarea></div>
+  <div class="f"><span class="lbl">Käytössä olleet asiakirjat</span><textarea id="f_asiakirjat" placeholder="esim. ei piirustuksia, energiatodistus 2021, huoltokirja"></textarea></div>
+  <div class="f"><span class="lbl">Tiedot kiinteistönhoitajalta</span><textarea id="f_kiinteisto" placeholder="Kirjaa saadut tiedot tai 'ei tietoja saatavilla'"></textarea></div>
+  <div class="f"><span class="lbl">Aikaisemmat tutkimukset</span><textarea id="f_aiemmat" placeholder="Aiemmat kuntoarviot, kuntotutkimukset, selvitykset"></textarea></div>
+  <h3>&#9889; Energiatalous (RT 7.2)</h3>
+  <div class="f"><span class="lbl">Lämmitysenergian kulutus</span><input type="text" id="f_energia" placeholder="kWh/rm³ tai kWh/asm²"></div>
+  <div class="f"><span class="lbl">Vertailuarvo / poikkeama</span><input type="text" id="f_vertailu" placeholder="esim. +25 % vertailuarvosta"></div>
+  <div class="f"><span class="lbl">Käyttövesi (l/as/vrk)</span><input type="text" id="f_vesi"></div>
+  <div class="ob"><span class="lbl">Huomiot</span><textarea id="f_energiahuom" placeholder="Poikkeamat, säästöehdotukset, lisätutkimustarve"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">D6/D7 Ulkoalue / D8 Aluevarusteet</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_ulko"></div><input type="text" id="kl_ulko_note" placeholder="Lyhyt tiivistelmä kunnosta"></div>
+  <div class="ob"><span class="lbl">Pinnantasaus</span><textarea id="f_pinta" placeholder="Kallellaan sokkelia vasten? Vesi ohjautuu rakennukseen päin?"></textarea></div>
+  <div class="ob"><span class="lbl">Sokkelikorkeudet</span><textarea id="f_sokkeli" placeholder="Riittävä / matala, missä? (min. suositus 300 mm)"></textarea></div>
+  <div class="ob"><span class="lbl">Puusto / kasvillisuus</span><textarea id="f_puusto" placeholder="Oksia katolla, kasvillisuus sokkelin vierellä, lehdistä haittaa?"></textarea></div>
+  <div class="ob"><span class="lbl">Portaat / kuistit</span><textarea id="f_portaat" placeholder="Kunto, maalipinnat, vauriot, kaiteet"></textarea></div>
+  <div class="ob"><span class="lbl">Aluevarusteet</span><textarea id="f_alue" placeholder="Aidat, grillikatokset, kalusteet, leikkivälineet, jätehuolto"></textarea></div>
+  <div class="ob"><span class="lbl">Turvallisuus</span><textarea id="f_turv_ulko" placeholder="Pihan liikennejärjestelyt, pelastustiet, valaistus, opasteet"></textarea></div>
+  <div class="ob"><span class="lbl">Muut havainnot</span><textarea id="f_muut_ulko"></textarea></div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_ulko" placeholder="Kirjaa tarvittavat toimenpiteet ja alustava ajoitus"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">F1 Perustukset ja alapohjat</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_per"></div><input type="text" id="kl_per_note" placeholder="Lyhyt tiivistelmä kunnosta"></div>
+  <h3>Perustukset</h3>
+  <div class="ob"><span class="lbl">Perustusmateriaali</span><textarea id="f_perusmat" placeholder="esim. graniittikivilatomus, teräsbetoni, luonnonkivi"></textarea></div>
+  <div class="ob"><span class="lbl">Painumat / halkeamat</span><textarea id="f_painumat" placeholder="Sijainti, laajuus, aktiivisuus"></textarea></div>
+  <div class="ob"><span class="lbl">Sokkelikorkeus</span><textarea id="f_sokkelik" placeholder="Riittävä / matala – missä kohdin? Mitattu korkeus?"></textarea></div>
+  <div class="ob"><span class="lbl">Salaojitus</span><textarea id="f_salaoja" placeholder="Onko / puuttuu / toimiiko? Tarkastuskaivot?"></textarea></div>
+  <h3>Alapohja / ryömintätila</h3>
+  <div class="ob"><span class="lbl">Alapohjatyyppi</span><textarea id="f_alapohja" placeholder="esim. rossipohja, maanvarainen betoni, ontelolaatta"></textarea></div>
+  <div class="ob"><span class="lbl">Ryömintätila</span><textarea id="f_ryomin" placeholder="Riittävä / matala? Pääsy? Tarkastettu alue?"></textarea></div>
+  <div class="ob"><span class="lbl">Kosteus / vauriot</span><textarea id="f_kost_per" placeholder="Kosteusjäljet, mikrobi, laho, vapaa vesi, orgaaninen jäte"></textarea></div>
+  <div class="ob"><span class="lbl">Tuuletus</span><textarea id="f_tuul" placeholder="Tuuletusaukot, kunto, riittävyys"></textarea></div>
+  <div class="ob"><span class="lbl">Eristemateriaali</span><textarea id="f_eris_per" placeholder="esim. sahanpuru, mineraalivilla, tuntematon"></textarea></div>
+  <span class="lbl">Havaittu</span>
+  <div class="cg">
+    <label><input type="checkbox" id="cb_kost1"> Kosteusjälkiä</label>
+    <label><input type="checkbox" id="cb_kost2"> Homekasvustoa</label>
+    <label><input type="checkbox" id="cb_kost3"> Vapaata vettä</label>
+    <label><input type="checkbox" id="cb_kost4"> Orgaanista jätettä</label>
+    <label><input type="checkbox" id="cb_kost5"> Lahovaurioita</label>
+    <label><input type="checkbox" id="cb_kost6"> Haju</label>
+  </div>
+  <div class="ob"><span class="lbl">Muut havainnot</span><textarea id="f_muut_per"></textarea></div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_per" placeholder="Kirjaa tarvittavat toimenpiteet"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">F2 Rakennusrunko</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_run"></div><input type="text" id="kl_run_note" placeholder="Lyhyt tiivistelmä"></div>
+  <div class="ob"><span class="lbl">Kantavat rakenteet</span><textarea id="f_kantavat" placeholder="Materiaali, tyyppi, rakenneavausten havainnot"></textarea></div>
+  <div class="ob"><span class="lbl">Havaitut vauriot</span><textarea id="f_vauriot" placeholder="Laho, kosteus, painumat, halkeamat – sijainti ja laajuus"></textarea></div>
+  <h3>Rakenneavaukset (RA)</h3>
+  <div class="ra"><input type="text" id="ra1_id" placeholder="RA-tunnus (esim. RA-US1)"><textarea id="ra1_desc" placeholder="Sijainti ja havainnot (esim. lisäsiiven itäseinä, sahanpurueriste, ei vaurioita)"></textarea></div>
+  <div class="ra"><input type="text" id="ra2_id" placeholder="RA-tunnus"><textarea id="ra2_desc" placeholder="Sijainti ja havainnot"></textarea></div>
+  <div class="ra"><input type="text" id="ra3_id" placeholder="RA-tunnus"><textarea id="ra3_desc" placeholder="Sijainti ja havainnot"></textarea></div>
+  <div class="ob"><span class="lbl">Muut havainnot</span><textarea id="f_muut_run"></textarea></div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_run" placeholder="ml. kuntotutkimustarve riskirakenteissa"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">F3 Julkisivu – Ulkoseinät / Ikkunat / Ulko-ovet</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_jul"></div><input type="text" id="kl_jul_note" placeholder="Lyhyt tiivistelmä"></div>
+  <h3>Ulkoseinät</h3>
+  <div class="ob"><span class="lbl">Verhoilumateriaali</span><textarea id="f_verhoi" placeholder="esim. vaaka/pystylaudoitus, hirsi, rappaus, tiili"></textarea></div>
+  <div class="ob"><span class="lbl">Maalipinta</span><textarea id="f_maali_jul" placeholder="Hilseily, halkeilu, lohkeilu – missä ja kuinka laajasti?"></textarea></div>
+  <div class="ob"><span class="lbl">Puuvauriot</span><textarea id="f_puuvau" placeholder="Laho, pehmeneminen, leväkasvu – sijainti, laajuus"></textarea></div>
+  <div class="ob"><span class="lbl">Kosteusjäljet</span><textarea id="f_kost_jul" placeholder="Valumajäljet, kosteusläikät, mikrobivaurio – sijainti"></textarea></div>
+  <div class="ha">
+    <span class="ha-t">&#9888; Haitta-aineet (tarkista rakenneavauksista)</span>
+    <div class="cg">
+      <label><input type="checkbox" id="cb_ha1"> Tervapaperi / PAH</label>
+      <label><input type="checkbox" id="cb_ha2"> Asbesti (epäily)</label>
+      <label><input type="checkbox" id="cb_ha3"> PCB-saumausmassat</label>
+      <label><input type="checkbox" id="cb_ha4"> Lyijymaalit</label>
+      <label><input type="checkbox" id="cb_ha5"> Kreosoottisuojaus</label>
+    </div>
+    <div class="ob" style="margin-top:6px;margin-bottom:0"><span class="lbl">Lisätiedot / sijainti</span><textarea id="f_ha_muu" placeholder="Sijainti, epäilty materiaali, näytetarve"></textarea></div>
+  </div>
+  <h3>Ikkunat</h3>
+  <div class="ob"><span class="lbl">Ikkunatyyppi</span><textarea id="f_ikk_typ" placeholder="esim. yksipuitteiset puuikkunat, MSE, kolmilasiset"></textarea></div>
+  <div class="ob"><span class="lbl">Maalipinta / kunto</span><textarea id="f_ikk_maali" placeholder="Hilseily, kitit, vuotojäljet, pellitysten liittymät"></textarea></div>
+  <div class="ob"><span class="lbl">Puuosien kunto</span><textarea id="f_ikk_puu" placeholder="Kova / pehmeä / laho – missä?"></textarea></div>
+  <div class="ob"><span class="lbl">Lukitukset / helat</span><textarea id="f_ikk_luk" placeholder="Toimivuus, tiivisteet, saranat"></textarea></div>
+  <h3>Ulko-ovet & kuistit</h3>
+  <div class="ob"><span class="lbl">Ovien kunto</span><textarea id="f_ovet" placeholder="Maalipinta, lukitukset, helat, tiivisteet, lasitukset"></textarea></div>
+  <div class="ob"><span class="lbl">Kuistit</span><textarea id="f_kuistit" placeholder="Kunto, painumat, kallistukset, maalipinta"></textarea></div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_jul" placeholder="ml. haitta-ainekartoitustarve, maalaustyöt, puuosien uusinta"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">F4 Vesikatto ja yläpohja</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_kat"></div><input type="text" id="kl_kat_note" placeholder="Lyhyt tiivistelmä"></div>
+  <div class="ob"><span class="lbl">Katotyyppi / kate</span><textarea id="f_kattyp" placeholder="esim. konesaumattu pelti, bitumikermi, tiili – muoto?"></textarea></div>
+  <div class="ob"><span class="lbl">Katteen kunto</span><textarea id="f_katkun" placeholder="Leväkasvusto, maalipinta, ruoste, irronnut kiinnitys, avonaiset liittymät"></textarea></div>
+  <div class="ob"><span class="lbl">Kosteusjäljet</span><textarea id="f_kost_kat" placeholder="Aluslaudoituksessa, kantavissa rakenteissa, sisäverhouksessa?"></textarea></div>
+  <div class="ob"><span class="lbl">Räystäät / rännit</span><textarea id="f_raystaat" placeholder="Kunto, tukokset, syöksytorvet – pituus riittävä?"></textarea></div>
+  <div class="ob"><span class="lbl">Savupiiput</span><textarea id="f_savup" placeholder="Sadehatut, pellitykset, halkeamat, kunto, vinous"></textarea></div>
+  <div class="ob"><span class="lbl">Kattoturvatuotteet</span><textarea id="f_kattot" placeholder="Tikkaat, kulkusillat, kiipeilyesteet – vastaako nykymääräyksiä?"></textarea></div>
+  <div class="ob"><span class="lbl">Yläpohja / ullakko</span><textarea id="f_ylapohja" placeholder="Eriste, tuuletus, kosteusjäljet, haittaeläimet (hiirenuloste jne.)"></textarea></div>
+  <span class="lbl">Havaittu</span>
+  <div class="cg">
+    <label><input type="checkbox" id="cb_kat1"> Kosteusjälkiä aluslaudoituksessa</label>
+    <label><input type="checkbox" id="cb_kat2"> Kosteusjälkiä kantavissa</label>
+    <label><input type="checkbox" id="cb_kat3"> Homekasvustoa</label>
+    <label><input type="checkbox" id="cb_kat4"> Vuotojälkiä sisätiloissa</label>
+    <label><input type="checkbox" id="cb_kat5"> Haittaeläimiä</label>
+  </div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_kat"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">F5/F6 Täydentävät sisäosat / Pintarakenteet</div>
+  <div class="kls"><span class="lbl">Kuntoluokka</span><div class="klbtns" id="kp_sis"></div><input type="text" id="kl_sis_note" placeholder="Lyhyt tiivistelmä"></div>
+  <div class="ob"><span class="lbl">Lattiat</span><textarea id="f_lattiat" placeholder="Materiaali, kunto, taipumat, irtoilu"></textarea></div>
+  <div class="ob"><span class="lbl">Seinät</span><textarea id="f_seinat" placeholder="Materiaali, kunto, valumajäljet, värimuutokset, homekasvusto"></textarea></div>
+  <div class="ob"><span class="lbl">Katot</span><textarea id="f_katot" placeholder="Materiaali, kunto, kosteusjäljet"></textarea></div>
+  <div class="ob"><span class="lbl">Tulisijat / hormit</span><textarea id="f_tulisijat" placeholder="Halkeamat, kunto, vinous – paloturvallisuus selvitettävä ennen käyttöä"></textarea></div>
+  <div class="ob"><span class="lbl">Märkätilat</span><textarea id="f_markat" placeholder="Vedeneristys, kaakeli, silikoni, viemärit, kaadot"></textarea></div>
+  <h3>Sisäilman laatu (RT 7.4)</h3>
+  <div class="ob"><span class="lbl">Haju / tunkkainen</span><textarea id="f_haju" placeholder="Kellarimainen, kostea, kemiallinen, tunkkaus – missä tiloissa?"></textarea></div>
+  <div class="ob"><span class="lbl">Näkyvä mikrobi</span><textarea id="f_mikrobi" placeholder="Sijainti, laajuus"></textarea></div>
+  <div class="ob"><span class="lbl">Lämpötila / veto</span><textarea id="f_lampo" placeholder="Poikkeava lämpötila, kylmät lattiat, veto"></textarea></div>
+  <div class="ha">
+    <span class="ha-t">&#9888; Haitta-aineet sisätiloissa</span>
+    <div class="cg">
+      <label><input type="checkbox" id="cb_si1"> Tervapaperi / PAH</label>
+      <label><input type="checkbox" id="cb_si2"> Asbestipitoiset eristeet</label>
+      <label><input type="checkbox" id="cb_si3"> Vanhat mattoliimat</label>
+      <label><input type="checkbox" id="cb_si4"> PCB (saumat, liimat)</label>
+    </div>
+    <div class="ob" style="margin-top:6px;margin-bottom:0"><span class="lbl">Muu haitta-aine</span><textarea id="f_si_muu" placeholder="Mikä aine, sijainti, näytetarve"></textarea></div>
+  </div>
+  <div class="f"><span class="lbl">Toimenpide-ehdotukset</span><textarea id="f_tp_sis"></textarea></div>
+</div>
+
+<div class="card" style="border-left:4px solid #e24b4a">
+  <div class="ch red">&#9888; Välittömästi korjattavat puutteet (RT 9.2)</div>
+  <div class="ob"><span class="lbl">RAK</span><textarea id="f_val_rak" placeholder="Kirjaa välittömät rakennustekniset puutteet tai 'Ei kirjattavaa'"></textarea></div>
+  <div class="ob"><span class="lbl">LVI (tiedoksi)</span><textarea id="f_val_lvi" placeholder="esim. hormiliitoksen tiivistäminen – tarkempi kirjaus LVI-osuudessa"></textarea></div>
+  <div class="ob"><span class="lbl">Turvallisuus</span><textarea id="f_val_turv" placeholder="Paloturvallisuus, putoamisvaara, sähköturvallisuus"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">Lisätutkimustarpeet (RT 8)</div>
+  <div class="ob"><span class="lbl">Kiireelliset</span><textarea id="f_lisa_kii" placeholder="Välittömästi tarvittavat kuntotutkimukset tai selvitykset"></textarea></div>
+  <div class="ob"><span class="lbl">Myöhemmin</span><textarea id="f_lisa_myoh" placeholder="esim. ryömintätilan kuntotutkimus, hormikuvaus, haitta-ainekartoitus"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="ch">Muut huomiot / valokuvat / kuvanumerot</div>
+  <textarea id="f_muut_lop" style="min-height:80px" placeholder="Muut havainnot, valokuvanumerot ja kuvauskohteet, tarkastamatta jääneet tilat (ja syy), jatkotoimet..."></textarea>
+</div>
+
+<div class="card">
+  <div class="cfm" id="cfm">
+    <p>Tyhjennetäänkö koko lomake? Tallennettuja tietoja ei voi palauttaa.</p>
+    <div class="cfm-btns">
+      <button class="cfm-y" onclick="doReset()">Kyllä, tyhjennä</button>
+      <button class="cfm-n" onclick="cancelReset()">Peruuta</button>
+    </div>
+  </div>
+  <div id="rdone" style="display:none;font-size:14px;color:#2e7d32;padding:4px 0;margin-bottom:8px">Lomake tyhjennetty.</div>
+  <div class="btns">
+    <button class="pbtn" onclick="openRep()">&#128424; Näytä raportti</button>
+    <button class="cbtn" id="rbtn" onclick="askReset()">&#128465; Tyhjennä lomake</button>
+  </div>
+</div>
+
+<p class="legend">Kuntoluokat: 1=Heikko (uusitaan 1–5v) | 2=Välttävä (korjaus 1–5v tai uusinta 6–10v) | 3=Tyydyttävä (huolto 1–5v tai peruskorjaus 6–10v) | 4=Hyvä (huolto 6–10v) | 5=Uusi (ei toimenpiteitä 10v) | RT 103003</p>
+</div>
+
+<script>
+const SK='kuntoarvio_mob_v1';
+const sb=document.getElementById('sb');
+let st=null;
+const KLS=[{id:'ulko',label:'Ulkoalue'},{id:'per',label:'Perustus'},{id:'run',label:'Runko'},{id:'jul',label:'Julkisivu'},{id:'kat',label:'Vesikatto'},{id:'sis',label:'Sisätilat'}];
+
+function mkPickers(){KLS.forEach(s=>{const el=document.getElementById('kp_'+s.id);if(!el)return;for(let i=1;i<=5;i++){const b=document.createElement('button');b.className='kb';b.textContent=i;b.dataset.v=i;b.type='button';b.onclick=()=>selKl(s.id,i);el.appendChild(b);}});}
+function selKl(sid,val){const el=document.getElementById('kp_'+sid);el.querySelectorAll('.kb').forEach(b=>{b.className='kb'+(b.dataset.v==val?' s'+val:'');});sched();}
+function getKl(sid){const el=document.getElementById('kp_'+sid);const s=el&&el.querySelector('.kb[class*=" s"]');return s?s.dataset.v:null;}
+function setKl(sid,val){if(!val)return;selKl(sid,parseInt(val));}
+function gv(id){return document.getElementById(id)?.value||'';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ev(id){return esc(gv(id));}
+function cb(id){return!!(document.getElementById(id)?.checked);}
+function getF(){const d={};document.querySelectorAll('input[id],textarea[id]').forEach(el=>{if(el.type==='checkbox')d[el.id]=el.checked;else d[el.id]=el.value;});KLS.forEach(s=>d['kl_'+s.id]=getKl(s.id));return d;}
+function applyF(data){Object.entries(data).forEach(([k,v])=>{if(k.startsWith('kl_')){const sid=k.replace('kl_','');if(KLS.find(s=>s.id===sid)){setKl(sid,v);return;}}const el=document.getElementById(k);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;});}
+
+function saveLocal(){try{localStorage.setItem(SK,JSON.stringify(getF()));const t=new Date().toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'});sb.textContent='Tallennettu '+t;sb.className='sb saved';}catch(e){sb.textContent='Virhe';sb.className='sb';}}
+function loadLocal(){try{const d=localStorage.getItem(SK);if(d){applyF(JSON.parse(d));sb.textContent='Ladattu';sb.className='sb saved';}}catch(e){}}
+function sched(){clearTimeout(st);st=setTimeout(saveLocal,800);}
+function saveNow(){clearTimeout(st);saveLocal();}
+function askReset(){document.getElementById('cfm').classList.add('on');document.getElementById('rbtn').style.display='none';document.getElementById('rdone').style.display='none';}
+function cancelReset(){document.getElementById('cfm').classList.remove('on');document.getElementById('rbtn').style.display='';}
+function doReset(){document.querySelectorAll('input[id],textarea[id]').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value='';});KLS.forEach(s=>{const el=document.getElementById('kp_'+s.id);if(el)el.querySelectorAll('.kb').forEach(b=>b.className='kb');});try{localStorage.removeItem(SK);}catch(e){}sb.textContent='Tyhjennetty';sb.className='sb';document.getElementById('cfm').classList.remove('on');document.getElementById('rdone').style.display='block';document.getElementById('rbtn').style.display='';}
+function klc(v){return{1:'#c0392b',2:'#d35400',3:'#7f6000',4:'#27ae60',5:'#1a5c2e'}[v]||'#888';}
+function obs(l,v){return v?`<div class="oo"><div class="rl">${l}</div><div class="rv2">${v}</div></div>`:''}
+function chks(list){const c=list.filter(x=>cb(x.id));return c.length?`<div class="tags">${c.map(x=>`<span class="tag">${x.label}</span>`).join('')}</div>`:'';}
+function buildRep(){
+  const pvm=gv('f_pvm');const ps=pvm?new Date(pvm).toLocaleDateString('fi-FI'):'–';
+  let h=`<h1>&#9745; Kuntoarvio</h1><div class="sub">RT 103003 | Tulostettu ${new Date().toLocaleString('fi-FI')}</div>`;
+  h+=`<h2>1. Perustiedot</h2><div class="rr"><div class="rf"><div class="rl">Kohde</div><div class="rv">${ev('f_kohde')}</div></div><div class="rf"><div class="rl">Kohdenumero</div><div class="rv">${ev('f_kohdenro')}</div></div><div class="rf"><div class="rl">Päivämäärä</div><div class="rv">${ps}</div></div></div><div class="rr"><div class="rf"><div class="rl">Tarkastaja</div><div class="rv">${ev('f_tarkastaja')}</div></div><div class="rf"><div class="rl">Tilaaja</div><div class="rv">${ev('f_tilaaja')}</div></div><div class="rf"><div class="rl">Rak.vuosi</div><div class="rv">${ev('f_rvuosi')}</div></div><div class="rf"><div class="rl">Kerrokset</div><div class="rv">${ev('f_kerros')}</div></div></div>`;
+  h+=obs('Rakennukset',ev('f_rakennukset'))+obs('Asiakirjat',ev('f_asiakirjat'))+obs('Kiinteistönhoitajan tiedot',ev('f_kiinteisto'))+obs('Aikaisemmat tutkimukset',ev('f_aiemmat'));
+  if(ev('f_energia')||ev('f_energiahuom')){h+=`<h3>Energiatalous</h3><div class="rr"><div class="rf"><div class="rl">Lämmitysenergia</div><div class="rv">${ev('f_energia')}</div></div><div class="rf"><div class="rl">Vertailuarvo</div><div class="rv">${ev('f_vertailu')}</div></div><div class="rf"><div class="rl">Käyttövesi</div><div class="rv">${ev('f_vesi')}</div></div></div>${obs('Huomiot',ev('f_energiahuom'))}`;}
+  h+=`<h2>Kuntoluokat</h2><div class="klr">`;
+  KLS.forEach(s=>{const v=getKl(s.id);h+=`<div class="klc"><div class="kll">${s.label}</div><div class="klv" style="color:${klc(v)}">${v||'–'}</div></div>`;});
+  h+=`</div>`;
+  const secs=[
+    {t:'D6/D7/D8 Ulkoalue',k:'ulko',f:[['kl_ulko_note','Tiivistelmä'],['f_pinta','Pinnantasaus'],['f_sokkeli','Sokkelikorkeudet'],['f_puusto','Puusto/kasvillisuus'],['f_portaat','Portaat/kuistit'],['f_alue','Aluevarusteet'],['f_turv_ulko','Turvallisuus'],['f_muut_ulko','Muut havainnot'],['f_tp_ulko','Toimenpide-ehdotukset']]},
+    {t:'F1 Perustukset ja alapohjat',k:'per',f:[['kl_per_note','Tiivistelmä'],['f_perusmat','Perustusmateriaali'],['f_painumat','Painumat/halkeamat'],['f_sokkelik','Sokkelikorkeus'],['f_salaoja','Salaojitus'],['f_alapohja','Alapohjatyyppi'],['f_ryomin','Ryömintätila'],['f_kost_per','Kosteus/vauriot'],['f_tuul','Tuuletus'],['f_eris_per','Eristemateriaali'],['f_muut_per','Muut havainnot'],['f_tp_per','Toimenpide-ehdotukset']],c:[{id:'cb_kost1',label:'Kosteusjälkiä'},{id:'cb_kost2',label:'Homekasvustoa'},{id:'cb_kost3',label:'Vapaata vettä'},{id:'cb_kost4',label:'Orgaanista jätettä'},{id:'cb_kost5',label:'Lahovaurioita'},{id:'cb_kost6',label:'Haju'}]},
+    {t:'F2 Rakennusrunko',k:'run',f:[['kl_run_note','Tiivistelmä'],['f_kantavat','Kantavat rakenteet'],['f_vauriot','Havaitut vauriot'],['f_muut_run','Muut havainnot'],['f_tp_run','Toimenpide-ehdotukset']],ra:true},
+    {t:'F3 Julkisivu',k:'jul',f:[['kl_jul_note','Tiivistelmä'],['f_verhoi','Verhoilumateriaali'],['f_maali_jul','Maalipinta'],['f_puuvau','Puuvauriot'],['f_kost_jul','Kosteusjäljet'],['f_ha_muu','Haitta-aineet lisätiedot'],['f_ikk_typ','Ikkunatyyppi'],['f_ikk_maali','Ikkunat maalipinta'],['f_ikk_puu','Ikkunat puuosat'],['f_ikk_luk','Lukitukset/helat'],['f_ovet','Ovien kunto'],['f_kuistit','Kuistit'],['f_tp_jul','Toimenpide-ehdotukset']],c:[{id:'cb_ha1',label:'Tervapaperi/PAH'},{id:'cb_ha2',label:'Asbesti'},{id:'cb_ha3',label:'PCB'},{id:'cb_ha4',label:'Lyijymaalit'},{id:'cb_ha5',label:'Kreosoottisuojaus'}]},
+    {t:'F4 Vesikatto ja yläpohja',k:'kat',f:[['kl_kat_note','Tiivistelmä'],['f_kattyp','Katotyyppi'],['f_katkun','Katteen kunto'],['f_kost_kat','Kosteusjäljet'],['f_raystaat','Räystäät/rännit'],['f_savup','Savupiiput'],['f_kattot','Kattoturvatuotteet'],['f_ylapohja','Yläpohja/ullakko'],['f_tp_kat','Toimenpide-ehdotukset']],c:[{id:'cb_kat1',label:'Kosteusjälkiä aluslaudoituksessa'},{id:'cb_kat2',label:'Kosteusjälkiä kantavissa'},{id:'cb_kat3',label:'Homekasvustoa'},{id:'cb_kat4',label:'Vuotojälkiä sisätiloissa'},{id:'cb_kat5',label:'Haittaeläimiä'}]},
+    {t:'F5/F6 Sisätilat',k:'sis',f:[['kl_sis_note','Tiivistelmä'],['f_lattiat','Lattiat'],['f_seinat','Seinät'],['f_katot','Katot'],['f_tulisijat','Tulisijat/hormit'],['f_markat','Märkätilat'],['f_haju','Haju/tunkkainen ilma'],['f_mikrobi','Näkyvä mikrobi'],['f_lampo','Lämpötila/veto'],['f_si_muu','Muu haitta-aine'],['f_tp_sis','Toimenpide-ehdotukset']],c:[{id:'cb_si1',label:'Tervapaperi/PAH'},{id:'cb_si2',label:'Asbestipitoiset eristeet'},{id:'cb_si3',label:'Vanhat mattoliimat'},{id:'cb_si4',label:'PCB'}]},
+  ];
+  secs.forEach(s=>{const v=getKl(s.k);h+=`<h2>${s.t}${v?` <span style="font-size:10px;font-weight:normal;color:${klc(v)}">– KL: ${v}</span>`:''}</h2>`;s.f.forEach(([id,lbl])=>h+=obs(lbl,ev(id)));if(s.c)h+=chks(s.c);if(s.ra)['1','2','3'].forEach(n=>{const rid=ev('ra'+n+'_id');const rd=ev('ra'+n+'_desc');if(rid||rd)h+=obs('RA: '+(rid||'–'),rd);});});
+  h+=`<h2>&#9888; Välittömästi korjattavat puutteet</h2>`;
+  [['f_val_rak','RAK'],['f_val_lvi','LVI'],['f_val_turv','Turvallisuus']].forEach(([id,lbl])=>{const v=ev(id);if(v)h+=`<div class="urg"><strong>${lbl}:</strong> ${v}</div>`;});
+  h+=`<h2>Lisätutkimustarpeet ja muut huomiot</h2>`;
+  [['f_lisa_kii','Kiireelliset'],['f_lisa_myoh','Myöhemmin'],['f_muut_lop','Muut huomiot / valokuvat']].forEach(([id,lbl])=>h+=obs(lbl,ev(id)));
+  h+=`<footer>1=Heikko | 2=Välttävä | 3=Tyydyttävä | 4=Hyvä | 5=Uusi | RT 103003 | ${new Date().toLocaleDateString('fi-FI')}</footer>`;
+  return h;
+}
+function openRep(){document.getElementById('rb').innerHTML=buildRep();document.getElementById('rv').classList.add('on');document.getElementById('fw').style.display='none';window.scrollTo(0,0);}
+function closeRep(){document.getElementById('rv').classList.remove('on');document.getElementById('fw').style.display='';}
+function cpRep(){navigator.clipboard.writeText(document.getElementById('rb').innerText).then(()=>{const t=document.getElementById('cok');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}).catch(()=>{});}
+
+mkPickers();
+document.addEventListener('input',sched);
+document.addEventListener('change',sched);
+loadLocal();
+</script>
+</body>
+</html>
